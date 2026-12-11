@@ -1,0 +1,636 @@
+[
+  {
+    "hash": "dd904f1d4f65",
+    "filename": "favicon.svg",
+    "subdir": "assets/logo",
+    "category": "favicon",
+    "mime": "svg+xml",
+    "size_bytes": 407,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "t=\"Nepal Yoga \u2014 Find Your Balance in the Himalayas\"><meta property=\"og:description\" content=\"Yoga retreat Nepal, meditation retreat Nepal and yoga tea"
+      }
+    ]
+  },
+  {
+    "hash": "e0d1ddabcb06",
+    "filename": "logo-standard-forest.svg",
+    "subdir": "assets/logo",
+    "category": "logo-forest",
+    "mime": "svg+xml",
+    "size_bytes": 659,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "-left:auto}.hdr nav>ul{display:flex;gap:26px} .hdr a,.dd-btn{font-weight:500;font-size:.95rem}.hdr.solid{position:fixed;top:0;background:var(--ivory);"
+      }
+    ]
+  },
+  {
+    "hash": "bf015c0afbeb",
+    "filename": "logo-standard-ivory.svg",
+    "subdir": "assets/logo",
+    "category": "logo-ivory",
+    "mime": "svg+xml",
+    "size_bytes": 659,
+    "usage_count": 2,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "hdr",
+        "snippet": "oke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4"
+      },
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "al.</p><div class=\"btns\"><button class=\"btn wa\" data-book>Book via WhatsApp</button><button class=\"btn ghost\" data-book>Send an Enquiry</button></div>"
+      }
+    ]
+  },
+  {
+    "hash": "7a2995fcdbb8",
+    "filename": "hero-slide-01.jpg",
+    "subdir": "assets/images/hero",
+    "category": "photo",
+    "mime": "jpeg",
+    "size_bytes": 205897,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "burger",
+        "snippet": "ld\" data-book>Book Now</button><button id=\"burger\" class=\"burger\" aria-label=\"Menu\" aria-expanded=\"false\"><span></span><span></span><span></span></but"
+      }
+    ]
+  },
+  {
+    "hash": "15be45b02c62",
+    "filename": "hero-slide-02.jpg",
+    "subdir": "assets/images/hero",
+    "category": "photo",
+    "mime": "jpeg",
+    "size_bytes": 389170,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": " with your mind, body and soul through authentic yoga, meditation and transformative Himalayan retreats.</p><div class=\"btns\"><a class=\"btn gold\" href"
+      }
+    ]
+  },
+  {
+    "hash": "01da9595c75d",
+    "filename": "hero-slide-03.jpg",
+    "subdir": "assets/images/hero",
+    "category": "photo",
+    "mime": "jpeg",
+    "size_bytes": 268164,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "w light\">YOGA RETREATS</p><h2 class=\"h1\">Escape the Ordinary.<br>Discover Inner Peace.</h2><p class=\"lead\"></p><div class=\"btns\"><a class=\"btn gold\" h"
+      }
+    ]
+  },
+  {
+    "hash": "d9ca0f98f03f",
+    "filename": "illustration-01.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2430,
+    "usage_count": 2,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "prev",
+        "snippet": "<div class=\"ctl\"><button id=\"prev\" aria-label=\"Previous slide\">\u2039</button><div id=\"dots\"></div><button id=\"next\" aria-label=\"Next slide\">\u203a</button></di"
+      },
+      {
+        "tag": "img",
+        "section": "why",
+        "snippet": ">A Journey Within.</h2><p>Experience the peace of the Himalayas, the wisdom of ancient traditions and the beauty of mindful living.</p><button class=\""
+      }
+    ]
+  },
+  {
+    "hash": "cb3ce2b7532f",
+    "filename": "illustration-02.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2370,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "wIiBmaWx0ZXI9InVybCgjbikiLz48dGV4dCB4PSI2MDAiIHk9IjQyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGxldHRlci1zc"
+      }
+    ]
+  },
+  {
+    "hash": "44e1e52ab78b",
+    "filename": "illustration-03.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2282,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "services",
+        "snippet": "ath d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></div></section> <section id=\"services\" class=\"sec sage\"><div class=\"container\"><header class=\"head left reve"
+      }
+    ]
+  },
+  {
+    "hash": "547db7328509",
+    "filename": "illustration-04.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2412,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "a class=\"arrow\" href=\"#retreats\">Learn more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"ro"
+      }
+    ]
+  },
+  {
+    "hash": "f7f2418dc2b0",
+    "filename": "illustration-05.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2349,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "a class=\"arrow\" href=\"#retreats\">Learn more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"ro"
+      }
+    ]
+  },
+  {
+    "hash": "402c52f99bc8",
+    "filename": "illustration-06.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2390,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "a class=\"arrow\" href=\"#retreats\">Learn more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"ro"
+      }
+    ]
+  },
+  {
+    "hash": "86d3bbbf2fe4",
+    "filename": "illustration-07.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2434,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "a class=\"arrow\" href=\"#retreats\">Learn more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"ro"
+      }
+    ]
+  },
+  {
+    "hash": "8b17ad0845fc",
+    "filename": "illustration-08.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2348,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "a class=\"arrow\" href=\"#retreats\">Learn more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"ro"
+      }
+    ]
+  },
+  {
+    "hash": "4ab05a0405c0",
+    "filename": "illustration-09.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2391,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "retreatGrid",
+        "snippet": "editation</button><button data-f=\"wellness\">Wellness</button><button data-f=\"trekking\">Yoga Trekking</button></div> <div id=\"retreatGrid\" class=\"grid3"
+      }
+    ]
+  },
+  {
+    "hash": "c7dcbbf20805",
+    "filename": "illustration-10.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2370,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "programs",
+        "snippet": "onfirmed.</p></header><div id=\"programs\" class=\"grid3\"></div></div></section> <section id=\"explore\" class=\"sec container\"><header class=\"head reveal\">"
+      }
+    ]
+  },
+  {
+    "hash": "f817d8c932b2",
+    "filename": "illustration-11.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2348,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "tc2l6ZT0iMTYiIGxldHRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\" alt=\"Kathmandu Valley (placeholder image)\" "
+      }
+    ]
+  },
+  {
+    "hash": "f32c55bf5bbf",
+    "filename": "illustration-12.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2392,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "cy1zZXJpZiIgZm9udC1zaXplPSIxNiIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40Ij5QTEFDRUhPTERFUjwvdGV4dD48L3N2Zz4=\" alt=\"Pokhara (placeholde"
+      }
+    ]
+  },
+  {
+    "hash": "97b90642d291",
+    "filename": "illustration-13.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2394,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "teachers",
+        "snippet": "cmlmIiBmb250LXNpemU9IjE2IiBsZXR0ZXItc3BhY2luZz0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjQiPlBMQUNFSE9MREVSPC90ZXh0Pjwvc3ZnPg==\" alt=\"Nagarkot (placeholder i"
+      }
+    ]
+  },
+  {
+    "hash": "4a2b2fbf057e",
+    "filename": "illustration-14.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2412,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "gallery",
+        "snippet": "ia-label=\"Next testimonial\">\u203a</button></div></section> <section id=\"gallery\" class=\"sec container\"><header class=\"head reveal\"><p class=\"eyebrow\">GALL"
+      }
+    ]
+  },
+  {
+    "hash": "68a837734fd3",
+    "filename": "illustration-15.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2434,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "RsZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGxldHRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+"
+      }
+    ]
+  },
+  {
+    "hash": "1620aa1dea55",
+    "filename": "illustration-16.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2392,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "ZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBsZXR0ZXItc3BhY2luZz0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjQiPlBMQUNFSE9MREVSPC90ZXh0Pjwvc3ZnPg==\" al"
+      }
+    ]
+  },
+  {
+    "hash": "533fd4fbaf9c",
+    "filename": "illustration-17.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2411,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "Wx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBsZXR0ZXItc3BhY2luZz0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjQiPlBMQUNFSE9MREVSPC90ZXh0Pjwvc3ZnPg==\" alt=\"Mountain"
+      }
+    ]
+  },
+  {
+    "hash": "553195de275b",
+    "filename": "illustration-18.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2349,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "ZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40Ij5QTEFDRUhPTERFUjwvdGV4dD48L3N2Zz4=\" alt=\"Retre"
+      }
+    ]
+  },
+  {
+    "hash": "10688f609982",
+    "filename": "illustration-19.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2435,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "gZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGxldHRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\" alt"
+      }
+    ]
+  },
+  {
+    "hash": "4f106c0cf60d",
+    "filename": "illustration-20.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2432,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "Bmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40Ij5QTEFDRUhPTERFUjwvdGV4dD48L3N2Zz4=\" al"
+      }
+    ]
+  },
+  {
+    "hash": "6d7d4e582e8b",
+    "filename": "illustration-21.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2454,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "journal",
+        "snippet": "250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40Ij5QTEFDRUhPTERFUjwvdGV4dD48L3N2Zz4=\" alt=\""
+      }
+    ]
+  },
+  {
+    "hash": "39270567b378",
+    "filename": "illustration-22.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2475,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "journal",
+        "snippet": "placeholder)\" loading=\"lazy\"></button></figure></div></section> <section id=\"journal\" class=\"sec sage\"><div class=\"container\"><header class=\"head left"
+      }
+    ]
+  },
+  {
+    "hash": "a3b1f4fdaca3",
+    "filename": "illustration-23.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2412,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "actice.</p><a class=\"arrow\" href=\"#journal\">Read more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-l"
+      }
+    ]
+  },
+  {
+    "hash": "7dcc5926f513",
+    "filename": "illustration-24.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2431,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "img",
+        "section": "unknown",
+        "snippet": "actice.</p><a class=\"arrow\" href=\"#journal\">Read more <svg class=\"i\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-l"
+      }
+    ]
+  },
+  {
+    "hash": "50dd34358356",
+    "filename": "illustration-25.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2436,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "lnext",
+        "snippet": "=\"lbimg\" alt=\"\"><button id=\"lnext\" aria-label=\"Next\">\u203a</button></div> <script>window.NYDATA={\"retreats\": [{\"id\": \"r1\", \"title\": \"Himalayan Yoga Escape"
+      }
+    ]
+  },
+  {
+    "hash": "c3913493c801",
+    "filename": "illustration-26.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2329,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "tc2l6ZT0iMTYiIGxldHRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\"}, {\"id\": \"r2\", \"title\": \"Yoga & Mindfulness"
+      }
+    ]
+  },
+  {
+    "hash": "20c3c661dcbf",
+    "filename": "illustration-27.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2325,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "ZXR0ZXItc3BhY2luZz0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjQiPlBMQUNFSE9MREVSPC90ZXh0Pjwvc3ZnPg==\"}, {\"id\": \"r3\", \"title\": \"Himalayan Wellness Retreat\", \"c"
+      }
+    ]
+  },
+  {
+    "hash": "6214836b3e98",
+    "filename": "illustration-28.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2349,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "dHRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\"}, {\"id\": \"r4\", \"title\": \"Silent Meditation Retreat\", \"catego"
+      }
+    ]
+  },
+  {
+    "hash": "7d3bdf2ac324",
+    "filename": "illustration-29.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2412,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "HRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\"}, {\"id\": \"r5\", \"title\": \"Himalayan Yoga Trek\", \"category\": \"t"
+      }
+    ]
+  },
+  {
+    "hash": "3af9b760132f",
+    "filename": "illustration-30.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2349,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\"}, {\"id\": \"r6\", \"title\": \"Spiritual Journey of Nepal\", \"category\": \"wellnes"
+      }
+    ]
+  },
+  {
+    "hash": "67c3127eaf57",
+    "filename": "illustration-31.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2391,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "itle\": \"300-Hour Advanced Yoga Training\", \"duration\": \"300 hours\", \"text\": \"Advanced study for experienced practitioners. (Proposed)\"}], \"teachers\": ["
+      }
+    ]
+  },
+  {
+    "hash": "2855d1e931f7",
+    "filename": "illustration-32.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2432,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "C1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGxldHRlci1zcGFjaW5nPSIzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNCI+UExBQ0VIT0xERVI8L3RleHQ+PC9zdmc+\"}, {\"name\""
+      }
+    ]
+  },
+  {
+    "hash": "7f6c092f02fe",
+    "filename": "illustration-33.svg",
+    "subdir": "assets/images/other",
+    "category": "illustration",
+    "mime": "svg+xml",
+    "size_bytes": 2455,
+    "usage_count": 1,
+    "contexts": [
+      {
+        "tag": "unknown",
+        "section": "unknown",
+        "snippet": "xlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40Ij5QTEFDRUhPTERFUjwvdGV4dD48L3N2Zz4="
+      }
+    ]
+  }
+]
