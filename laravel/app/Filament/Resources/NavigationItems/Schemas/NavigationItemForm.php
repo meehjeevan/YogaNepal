@@ -21,9 +21,11 @@ class NavigationItemForm
             TextInput::make('title')->required()->maxLength(255),
             Select::make('location')->options(['header' => 'Header', 'footer' => 'Footer'])
                 ->default('header')->required()->live()
-                ->afterStateUpdated(function (Set $set): void {
+                ->afterStateUpdated(function (Set $set, ?string $state): void {
                     $set('parent_id', null);
                     $set('footer_group', null);
+                    $set('target_type', $state === 'header' ? 'anchor' : 'page');
+                    $set('target_url', null);
                 })
                 ->disabled(fn (?NavigationItem $record): bool => $record?->children()->exists() ?? false),
             Select::make('footer_group')->options(['explore' => 'Explore', 'more' => 'More', 'legal' => 'Legal'])
@@ -44,12 +46,18 @@ class NavigationItemForm
                         $fail('Publish the parent menu and turn on Visible for every item in its path first.');
                     }
                 }),
-            Select::make('target_type')->options([
-                'page' => 'Website page', 'anchor' => 'Homepage section', 'url' => 'External link', 'group' => 'Dropdown heading',
-            ])->default('page')->required()->live(),
+            Select::make('target_type')
+                ->options(fn (Get $get): array => $get('location') === 'header'
+                    ? ['anchor' => 'Homepage section', 'group' => 'Dropdown heading']
+                    : ['page' => 'Website page', 'anchor' => 'Homepage section', 'url' => 'External link', 'group' => 'Dropdown heading'])
+                ->default('anchor')->required()->live(),
             TextInput::make('target_url')->label('Destination')
-                ->placeholder('about.html, #about, or https://example.com')
-                ->helperText(fn (Get $get): ?string => $get('target_type') === 'page' ? 'Choose a published page or enter its path, such as programs/sound-healing.html.' : null)
+                ->placeholder(fn (Get $get): string => $get('target_type') === 'anchor' ? '#about' : 'about.html or https://example.com')
+                ->helperText(fn (Get $get): ?string => match ($get('target_type')) {
+                    'anchor' => 'Choose a published homepage section or card. Type # to see suggestions.',
+                    'page' => 'Choose a published page or enter its path, such as programs/sound-healing.html.',
+                    default => null,
+                })
                 ->datalist(fn (Get $get): ?array => match ($get('target_type')) {
                     'page' => array_keys(app(SiteContent::class)->publishedTargets()),
                     'anchor' => array_keys(app(SiteContent::class)->homepageAnchors()),
@@ -83,6 +91,7 @@ class NavigationItemForm
                     }
                 }),
             TextInput::make('home_target')->label('Homepage section (optional)')
+                ->visible(fn (Get $get): bool => $get('location') === 'footer')
                 ->helperText('Leave blank if this link should open the destination from the homepage too.')
                 ->datalist(fn (): array => array_keys(app(SiteContent::class)->homepageAnchors()))
                 ->placeholder('#about')->trim()->regex('/^#[a-z0-9_-]+$/iD')->maxLength(255)

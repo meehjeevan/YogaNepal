@@ -118,7 +118,7 @@ class CmsMigrationTest extends TestCase
 
         $this->assertDatabaseHas('pages', ['slug' => 'yoga-wellness', 'title' => 'Yoga & Wellness']);
         $this->get('/yoga-wellness.html')->assertOk()->assertSee('Yoga & Wellness');
-        $this->get('/')->assertSee('yoga-wellness.html">Yoga &amp; Wellness', false);
+        $this->get('/')->assertDontSee('yoga-wellness.html">Yoga &amp; Wellness', false);
         $this->get('/programs/yoga-classes.html')->assertOk()->assertSee('Yoga Classes');
     }
 
@@ -147,12 +147,13 @@ class CmsMigrationTest extends TestCase
         $item = NavigationItem::where('import_key', 'nav-about')->firstOrFail();
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Livewire::actingAs($admin)->test(EditNavigationItem::class, ['record' => $item->getRouteKey()])
+            ->assertFormSet(['target_type' => 'anchor', 'target_url' => '#about'])
             ->fillForm(['title' => 'Meet Nepal Yoga', 'display_order' => 3])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->get('/')->assertSee('href="#about">Meet Nepal Yoga', false);
-        $this->get('/contact.html')->assertSee('/about.html">Meet Nepal Yoga', false);
+        $this->get('/contact.html')->assertSee('/#about">Meet Nepal Yoga', false);
         $item->refresh()->update(['visible' => false]);
         $this->get('/')->assertDontSee('Meet Nepal Yoga');
     }
@@ -168,31 +169,51 @@ class CmsMigrationTest extends TestCase
             'title' => 'Sound Healing Sessions',
             'parent_id' => $parent->id,
             'target_type' => 'page',
-            'target_url' => 'programs/soundbath.html',
-            'home_target' => '#soundhealing',
+            'target_url' => 'programs/sound-healing.html',
             'status' => 'published',
         ]);
-        $form->call('create')->assertHasFormErrors(['target_url', 'home_target'])
-            ->assertSee('This page is missing or unpublished.');
+        $form->call('create')->assertHasFormErrors(['target_type']);
+
+        $form->fillForm(['target_type' => 'anchor', 'target_url' => '#soundbath'])
+            ->call('create')->assertHasFormErrors(['target_url'])
+            ->assertSee('Choose a section that appears on the published homepage.');
 
         $parent->update(['visible' => false]);
-        $form->fillForm(['target_url' => '/programs/sound-healing.html', 'home_target' => null])
+        $form->fillForm(['target_url' => '#services-sound-healing'])
             ->call('create')->assertHasFormErrors(['parent_id']);
 
         $parent->update(['visible' => true]);
         $form->call('create')->assertHasNoFormErrors();
 
         $link = $parent->children()->where('title', 'Sound Healing Sessions')->firstOrFail();
-        $link->update(['home_target' => '#soundhealing']);
         $homepage = $this->get('/')->assertOk();
         $document = HTMLDocument::createFromString($homepage->getContent(), LIBXML_NOERROR);
-        $dropdownLinks = $document->querySelectorAll('#menu-'.$parent->id.' a[href$="/programs/sound-healing.html"]');
+        $dropdownLinks = $document->querySelectorAll('#menu-'.$parent->id.' a[href="#services-sound-healing"]');
         $this->assertContains('Sound Healing Sessions', array_map(fn (Element $link): string => $link->textContent, iterator_to_array($dropdownLinks)));
-        $this->get('/contact.html')->assertSee('programs/sound-healing.html">Sound Healing Sessions</a>', false);
+        $this->get('/contact.html')->assertSee('/#services-sound-healing">Sound Healing Sessions</a>', false);
 
         Livewire::actingAs($admin)->test(EditNavigationItem::class, ['record' => $link->getRouteKey()])
             ->fillForm(['visible' => false])->call('save')->assertHasNoFormErrors();
         $this->get('/')->assertDontSee('Sound Healing Sessions');
+    }
+
+    public function test_existing_header_links_scroll_to_available_homepage_sections_and_cards(): void
+    {
+        $homepage = $this->get('/')->assertOk();
+        $document = HTMLDocument::createFromString($homepage->getContent(), LIBXML_NOERROR);
+        $links = $document->querySelectorAll('#nav a[href]');
+        $this->assertGreaterThan(0, $links->length);
+
+        foreach ($links as $link) {
+            $href = $link->getAttribute('href');
+            $this->assertStringStartsWith('#', $href);
+            $this->assertNotNull($document->getElementById(substr($href, 1)), $href);
+        }
+
+        $homepage->assertSee('href="#services-yoga-classes">Yoga Classes', false)
+            ->assertSee('href="#services-meditation-mindfulness">Meditation', false)
+            ->assertSee('href="#training-100-hour-yoga-training">100-Hour', false)
+            ->assertSee('/programs/sound-healing.html">View Details', false);
     }
 
     public function test_unpublished_content_is_absent_from_routes_menus_and_enquiries(): void
@@ -209,7 +230,9 @@ class CmsMigrationTest extends TestCase
         $this->get('/about.html')->assertNotFound();
         $this->get('/')->assertDontSee('A private retreat name')
             ->assertDontSee('The Art of Daily Practice')
-            ->assertDontSee('href="#about">About Us', false);
+            ->assertSee('href="#about">About Us', false);
+        Page::where('slug', 'home-about')->update(['status' => 'draft']);
+        $this->get('/')->assertDontSee('href="#about">About Us', false);
         $this->get('/sitemap.xml')->assertDontSee('/retreats/himalayan-yoga-escape.html')
             ->assertDontSee('/blog/the-art-of-daily-practice.html')->assertDontSee('/about.html');
 
@@ -270,7 +293,7 @@ class CmsMigrationTest extends TestCase
         $this->assertSame($retreats->id, $programs->refresh()->parent_id);
         $this->assertSame('nav-programs', $programs->import_key);
         $this->assertSame(1, NavigationItem::where('location', 'header')->where('target_url', 'programs.html')->count());
-        $this->get('/')->assertSee('programs/sound-healing.html">Sound Healing</a>', false);
+        $this->get('/')->assertSee('href="#services-sound-healing">Sound Healing</a>', false);
     }
 
     public function test_admin_login_is_branded_and_requires_panel_access(): void

@@ -53,7 +53,7 @@
       {!! $copy('services') !!}
       <div class="grid3">
         @foreach($programs as $program)
-          <article class="card svc reveal">
+          <article class="card svc reveal" id="{{ SiteContent::homepageCardId('services', $program->slug) }}">
             @if($image = SiteContent::image($program->card_image ?? $program->image))
               <img src="{{ $image }}" alt="{{ $program->image_alt ?? $program->title }}" loading="lazy" decoding="async">
             @endif

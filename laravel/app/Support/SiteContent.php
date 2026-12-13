@@ -27,6 +27,19 @@ class SiteContent
         'blog' => Post::class,
     ];
 
+    private const HOME_SECTIONS_BY_PAGE = [
+        'index.html' => '#home',
+        'about.html' => '#about',
+        'programs.html' => '#services',
+        'retreats.html' => '#retreats',
+        'teacher-training.html' => '#training',
+        'teachers.html' => '#teachers',
+        'destinations.html' => '#explore',
+        'gallery.html' => '#gallery',
+        'blog.html' => '#journal',
+        'contact.html' => '#contact',
+    ];
+
     public static function html(?string $body): string
     {
         static $sanitizer;
@@ -104,51 +117,11 @@ class SiteContent
             ->flatMap(fn (string $model) => $model::where('status', 'published')->orderBy('display_order')->pluck('title'))
             ->unique()->values();
 
-        $linkedMenuTargets = NavigationItem::query()->get(['slug', 'target_url'])
-            ->flatMap(fn (NavigationItem $item): array => [$item->slug, $item->target_url])
-            ->map(function (?string $target): string {
-                if (! $target) {
-                    return '';
-                }
-
-                $path = parse_url($target, PHP_URL_PATH);
-
-                return ltrim(is_string($path) ? $path : $target, '/');
-            })
-            ->filter()->unique()->values();
-
-        $automaticPages = Page::where('status', 'published')
-            ->orderBy('created_at')->orderBy('id')
-            ->get(['id', 'title', 'slug'])
-            ->filter(fn (Page $page): bool => $page->slug !== 'home'
-                && ! str_starts_with($page->slug, 'home-')
-                && ! str_starts_with($page->slug, 'listing-')
-                && ! in_array($page->slug, self::LISTINGS, true)
-                && ! $linkedMenuTargets->contains($page->slug.'.html'))
-            ->map(function (Page $page): NavigationItem {
-                $item = new NavigationItem([
-                    'title' => $page->title,
-                    'slug' => $page->slug.'.html',
-                    'target_type' => 'page',
-                    'target_url' => $page->slug.'.html',
-                    'location' => 'header',
-                    'visible' => true,
-                    'status' => 'published',
-                ]);
-                $item->href = url('/'.$page->slug.'.html');
-                $item->visibleChildren = collect();
-
-                return $item;
-            });
-
-        $headerMenu = $this->menuTree($header, $targets, $anchors, $home)
-            ->concat($automaticPages);
-
         return [
             'siteSettings' => $settings,
             'siteSocial' => collect(json_decode($settings['social'] ?? '{}', true))->only(['instagram', 'facebook', 'youtube'])
                 ->map(fn ($url) => is_string($url) && preg_match('~^https?://~i', $url) ? self::link($url) : null)->filter(),
-            'headerMenu' => $headerMenu,
+            'headerMenu' => $this->menuTree($header, $targets, $anchors, $home),
             'footerMenu' => $footer->map(fn (Collection $items) => $items->map(function (NavigationItem $item) use ($targets, $anchors, $home) {
                 $item->href = $this->menuLink($item, $targets, $anchors, $home);
 
@@ -162,6 +135,11 @@ class SiteContent
     public static function pagePath(string $target): string
     {
         return ltrim(Str::before(trim($target), '#'), '/') ?: 'index.html';
+    }
+
+    public static function homepageCardId(string $section, string $slug): string
+    {
+        return $section.'-'.$slug;
     }
 
     public function publishedTargets(?Collection $pages = null): array
@@ -212,13 +190,77 @@ class SiteContent
             }
         }
 
+        if ($copy->has('home-services')) {
+            foreach (Program::where('status', 'published')->where('featured', true)->pluck('slug') as $slug) {
+                $anchors[] = '#'.self::homepageCardId('services', $slug);
+            }
+        }
+
+        if ($copy->has('home-training')) {
+            foreach (TrainingProgram::where('status', 'published')->pluck('slug') as $slug) {
+                $anchors[] = '#'.self::homepageCardId('training', $slug);
+            }
+        }
+
         return array_fill_keys($anchors, true);
+    }
+
+    public function headerAnchor(NavigationItem $item, ?array $anchors = null, ?array $targets = null): ?string
+    {
+        if (! in_array($item->target_type, ['anchor', 'page'], true)) {
+            return null;
+        }
+
+        $anchors ??= $this->homepageAnchors();
+        $target = trim($item->target_url ?? '');
+        if ($item->target_type === 'anchor') {
+            return isset($anchors[$target]) ? $target : null;
+        }
+
+        $preferred = trim($item->home_target ?? '');
+        if (isset($anchors[$preferred])) {
+            return $preferred;
+        }
+
+        $path = self::pagePath($target);
+        if ($target !== '' && isset(self::HOME_SECTIONS_BY_PAGE[$path])) {
+            $section = self::HOME_SECTIONS_BY_PAGE[$path];
+
+            return isset($anchors[$section]) ? $section : null;
+        }
+
+        $targets ??= $this->publishedTargets();
+        if (! isset($targets[$path])) {
+            return null;
+        }
+
+        $section = match (Str::before($path, '/')) {
+            'programs' => '#services',
+            'training' => '#training',
+            'retreats' => '#retreats',
+            'blog' => '#journal',
+            default => null,
+        };
+
+        if ($section === null || ! isset($anchors[$section])) {
+            return null;
+        }
+
+        if (in_array($section, ['#services', '#training'], true) && str_contains($path, '/')) {
+            $card = '#'.self::homepageCardId(ltrim($section, '#'), basename($path, '.html'));
+            if (isset($anchors[$card])) {
+                return $card;
+            }
+        }
+
+        return $section;
     }
 
     private function menuTree(Collection $items, array $targets, array $anchors, bool $home, ?int $parent = null): Collection
     {
         return $items->get($parent ?? '', collect())->map(function (NavigationItem $item) use ($items, $targets, $anchors, $home) {
-            $item->href = $this->menuLink($item, $targets, $anchors, $home);
+            $anchor = $this->headerAnchor($item, $anchors, $targets);
+            $item->href = $anchor && ! $home ? route('home', absolute: false).$anchor : $anchor;
             $item->visibleChildren = $this->menuTree($items, $targets, $anchors, $home, $item->id);
 
             return $item;
