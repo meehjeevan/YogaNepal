@@ -344,6 +344,29 @@ class CmsMigrationTest extends TestCase
         $this->get('/gallery.html')->assertSee('/storage/'.$path)->assertSee('Updated alt text');
     }
 
+    public function test_gallery_item_can_choose_an_image_from_the_media_library(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/library-photo.jpg', 'fake image');
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Media::create([
+            'filename' => 'library-photo.jpg',
+            'path' => 'media/library-photo.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 123,
+        ]);
+        $image = GalleryItem::where('import_key', 'gal-1')->firstOrFail();
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::actingAs($admin)->test(EditGalleryItem::class, ['record' => $image->getRouteKey()])
+            ->fillForm(['media_path' => 'media/library-photo.jpg'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('media/library-photo.jpg', $image->refresh()->image);
+        $this->get('/gallery.html')->assertSee('/storage/media/library-photo.jpg');
+    }
+
     public function test_media_uses_the_same_relative_url_for_previews_and_copying_into_pages(): void
     {
         Storage::fake('public', ['url' => config('filesystems.disks.public.url')]);
