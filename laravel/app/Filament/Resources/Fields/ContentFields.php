@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\Fields;
 
+use App\Models\Media;
 use App\Support\SiteContent;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Facades\Storage;
 
 class ContentFields
@@ -30,7 +33,7 @@ class ContentFields
             ->disk('public')->directory('media')->visibility('public')
             ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'])
             ->maxSize(5120)
-            ->fetchFileInformation(false)->preventFilePathTampering()
+            ->fetchFileInformation(false)->preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => Media::where('path', $file)->exists())
             ->getUploadedFileUsing(function (string $file, string|array|null $storedFileNames): ?array {
                 $url = SiteContent::image($file);
                 if (! $url) {
@@ -50,5 +53,37 @@ class ContentFields
                     'type' => $uploaded ? $disk->mimeType($file) : null,
                 ];
             });
+    }
+
+    public static function mediaPicker(string $target = 'image'): Select
+    {
+        return Select::make('media_path')
+            ->label('Choose from Media Library')
+            ->options(fn (): array => Media::query()->orderBy('filename')->get()
+                ->mapWithKeys(fn (Media $media): array => [
+                    $media->path => trim(($media->filename ?: $media->path).($media->collection ? ' — '.$media->collection : '')),
+                ])->all())
+            ->searchable()
+            ->placeholder('Select a media file…')
+            ->helperText('Selecting a media file fills the image below. You can also upload a new file instead.')
+            ->default(function (mixed $record) use ($target): ?string {
+                $image = is_object($record) ? ($record->{$target} ?? null) : null;
+
+                return is_string($image) && $image !== '' && Media::where('path', $image)->exists() ? $image : null;
+            })
+            ->afterStateHydrated(function (Get $get, Set $set) use ($target): void {
+                $image = $get($target);
+
+                if (is_string($image) && $image !== '' && Media::where('path', $image)->exists()) {
+                    $set('media_path', $image);
+                }
+            })
+            ->live()
+            ->afterStateUpdated(function (?string $state, Set $set) use ($target): void {
+                if ($state) {
+                    $set($target, $state);
+                }
+            })
+            ->dehydrated(false);
     }
 }

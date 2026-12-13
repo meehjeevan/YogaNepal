@@ -11,6 +11,7 @@ use App\Filament\Resources\NavigationItems\Pages\CreateNavigationItem;
 use App\Filament\Resources\NavigationItems\Pages\EditNavigationItem;
 use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
+use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
 use App\Models\Media;
@@ -365,6 +366,81 @@ class CmsMigrationTest extends TestCase
 
         $this->assertSame('media/library-photo.jpg', $image->refresh()->image);
         $this->get('/gallery.html')->assertSee('/storage/media/library-photo.jpg');
+    }
+
+    public function test_homepage_journal_articles_can_be_chosen_on_the_journal_page(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $journal = Page::where('slug', 'home-journal')->firstOrFail();
+        $first = Post::where('slug', 'the-art-of-daily-practice')->firstOrFail();
+        $featured = Post::create([
+            'title' => 'Featured Journal Story',
+            'slug' => 'featured-journal-story',
+            'excerpt' => 'A story chosen for the homepage.',
+            'body' => '<p>Featured body.</p>',
+            'image' => 'assets/images/blog/illustration-21.svg',
+            'published_at' => now()->subYear(),
+            'status' => 'published',
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::actingAs($admin)->test(EditPage::class, ['record' => $journal->getRouteKey()])
+            ->fillForm(['journal_posts' => [$featured->id, $first->id]])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame(
+            json_encode([$featured->id, $first->id]),
+            Setting::where('key', 'home_journal_post_ids')->value('value'),
+        );
+
+        Livewire::test(EditPage::class, ['record' => $journal->getRouteKey()])
+            ->assertFormSet(['journal_posts' => [$featured->id, $first->id]]);
+
+        $this->get('/')->assertSee('Featured Journal Story')
+            ->assertSee('The Art of Daily Practice')
+            ->assertDontSee('Meditation for Beginners');
+
+        $why = Page::where('slug', 'home-why')->firstOrFail();
+        Livewire::test(EditPage::class, ['record' => $why->getRouteKey()])
+            ->fillForm(['title' => $why->title])->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame(
+            json_encode([$featured->id, $first->id]),
+            Setting::where('key', 'home_journal_post_ids')->value('value'),
+        );
+    }
+
+    public function test_blog_post_image_can_be_chosen_from_the_media_library(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/post-library-photo.jpg', 'fake image');
+        Storage::disk('public')->put('media/post-second-photo.jpg', 'fake image');
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Media::create([
+            'filename' => 'post-library-photo.jpg',
+            'path' => 'media/post-library-photo.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 123,
+        ]);
+        Media::create([
+            'filename' => 'post-second-photo.jpg',
+            'path' => 'media/post-second-photo.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 124,
+        ]);
+        $post = Post::where('slug', 'the-art-of-daily-practice')->firstOrFail();
+        $post->update(['image' => 'media/post-library-photo.jpg']);
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::actingAs($admin)->test(EditPost::class, ['record' => $post->getRouteKey()])
+            ->assertFormSet(['media_path' => 'media/post-library-photo.jpg'])
+            ->fillForm(['media_path' => 'media/post-second-photo.jpg'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('media/post-second-photo.jpg', $post->refresh()->image);
+        $this->get('/blog/the-art-of-daily-practice.html')->assertSee('/storage/media/post-second-photo.jpg');
     }
 
     public function test_media_uses_the_same_relative_url_for_previews_and_copying_into_pages(): void
