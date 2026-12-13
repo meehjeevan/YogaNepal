@@ -4,11 +4,16 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Resources\GalleryItems\Pages\EditGalleryItem;
+use App\Filament\Resources\Media\Pages\CreateMedia;
+use App\Filament\Resources\Media\Pages\EditMedia;
+use App\Filament\Resources\Media\Pages\ListMedia;
 use App\Filament\Resources\NavigationItems\Pages\CreateNavigationItem;
 use App\Filament\Resources\NavigationItems\Pages\EditNavigationItem;
 use App\Filament\Resources\Pages\Pages\CreatePage;
+use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
+use App\Models\Media;
 use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\Post;
@@ -101,6 +106,9 @@ class CmsMigrationTest extends TestCase
         $form->fillForm(['slug' => 'programs.html'])->call('create')
             ->assertHasFormErrors(['slug' => 'not_in']);
 
+        $form->fillForm(['slug' => 'home-new-section'])->call('create')
+            ->assertHasFormErrors(['slug' => 'doesnt_start_with']);
+
         $form->fillForm(['slug' => '/about.html'])->call('create')
             ->assertHasFormErrors(['slug' => 'unique']);
 
@@ -111,6 +119,23 @@ class CmsMigrationTest extends TestCase
         $this->get('/yoga-wellness.html')->assertOk()->assertSee('Yoga & Wellness');
         $this->get('/')->assertSee('yoga-wellness.html">Yoga &amp; Wellness', false);
         $this->get('/programs/yoga-classes.html')->assertOk()->assertSee('Yoga Classes');
+    }
+
+    public function test_homepage_about_image_can_be_edited_with_its_reserved_slug(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $page = Page::where('slug', 'home-about')->firstOrFail();
+        Storage::fake('public');
+        $image = UploadedFile::fake()->image('about.jpg')->store('media', 'public');
+        $body = str_replace('/assets/images/about/illustration-01.svg', '/storage/'.$image, $page->body);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::actingAs($admin)->test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->fillForm(['body' => $body])->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('home-about', $page->refresh()->slug);
+        $this->get('/')->assertOk()->assertSee('src="/storage/'.$image.'"', false);
     }
 
     public function test_menu_edits_in_filament_reach_public_pages(): void
@@ -317,6 +342,27 @@ class CmsMigrationTest extends TestCase
         $this->assertStringStartsWith('media/', $path);
         Storage::disk('public')->assertExists($path);
         $this->get('/gallery.html')->assertSee('/storage/'.$path)->assertSee('Updated alt text');
+    }
+
+    public function test_media_uses_the_same_relative_url_for_previews_and_copying_into_pages(): void
+    {
+        Storage::fake('public', ['url' => config('filesystems.disks.public.url')]);
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::actingAs($admin)->test(CreateMedia::class)
+            ->set('data.path', [UploadedFile::fake()->image('homepage-about.jpg')])
+            ->call('create')->assertHasNoFormErrors();
+
+        $media = Media::sole();
+        $publicUrl = '/storage/'.$media->path;
+        Storage::disk('public')->assertExists($media->path);
+        Livewire::test(ListMedia::class)->assertTableColumnFormattedStateSet('path', $publicUrl, $media);
+
+        $editor = Livewire::test(EditMedia::class, ['record' => $media->getRouteKey()]);
+        $upload = $editor->instance()->getSchema('form')->getComponent('path');
+        $this->assertSame([$publicUrl], array_column($upload->getUploadedFiles(), 'url'));
     }
 
     public function test_published_media_settings_and_safe_html_reach_public_site(): void

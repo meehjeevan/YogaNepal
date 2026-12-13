@@ -10,7 +10,7 @@
 <meta property="og:title" content="{{ $title ?? 'Nepal Yoga | Yoga & Meditation Retreats in the Himalayas' }}">
 <meta property="og:description" content="{{ $description ?? 'Authentic yoga, meditation and wellness retreats in Nepal.' }}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{{ $shareImage ?? asset('assets/images/hero/hero-slide-01.jpg') }}">
+<meta property="og:image" content="{{ url($shareImage ?? asset('assets/images/hero/hero-slide-01.jpg')) }}">
 <meta property="og:url" content="{{ SiteContent::canonical(request()->path()) }}">
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 <link rel="icon" href="{{ asset('assets/logo/favicon.svg') }}" type="image/svg+xml">

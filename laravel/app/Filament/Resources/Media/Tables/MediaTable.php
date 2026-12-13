@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Media\Tables;
 
+use App\Support\SiteContent;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,7 +18,10 @@ class MediaTable
                 TextColumn::make('filename')
                     ->searchable(),
                 TextColumn::make('path')
-                    ->searchable(),
+                    ->label('Image URL')
+                    ->searchable()
+                    ->formatStateUsing(fn (string $state): string => SiteContent::image($state) ?? $state)
+                    ->copyable(),
                 TextColumn::make('mime_type')
                     ->searchable(),
                 TextColumn::make('size')

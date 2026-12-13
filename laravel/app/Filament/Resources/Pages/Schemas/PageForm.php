@@ -19,6 +19,7 @@ class PageForm
                 TextInput::make('title')
                     ->required(),
                 ContentFields::slug()
+                    ->validatedWhenNotDehydrated(false)
                     ->helperText('Enter a standalone page slug such as yoga-wellness. The website adds .html.')
                     ->mutateStateForValidationUsing(self::normalizeSlug(...))
                     ->dehydrateStateUsing(self::normalizeSlug(...))
