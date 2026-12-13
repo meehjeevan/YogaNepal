@@ -3,9 +3,14 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Filament\Resources\Fields\ContentFields;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Setting;
 use App\Support\SiteContent;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -32,11 +37,43 @@ class PageForm
                     ]),
                 Textarea::make('body')->label('Body (HTML)')->rows(8)
                     ->columnSpanFull(),
+                Select::make('journal_posts')
+                    ->label('Journal articles shown on homepage')
+                    ->multiple()
+                    ->searchable()
+                    ->options(fn (): array => Post::where('status', 'published')
+                        ->orderByDesc('published_at')->orderBy('id')
+                        ->pluck('title', 'id')->all())
+                    ->default(fn (): array => self::journalPostIds())
+                    ->afterStateHydrated(fn (Set $set): mixed => $set('journal_posts', self::journalPostIds()))
+                    ->visible(fn (?Page $record): bool => $record?->slug === 'home-journal')
+                    ->maxItems(3)
+                    ->helperText('Choose up to 3 published articles to feature in the homepage Journal section, in the order shown. Leave empty to show the latest 3 published articles.')
+                    ->columnSpanFull(),
                 TextInput::make('seo_title'),
                 Textarea::make('seo_description')
                     ->columnSpanFull(),
                 ContentFields::status(),
             ]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private static function journalPostIds(): array
+    {
+        $setting = Setting::where('key', 'home_journal_post_ids')->first();
+        $ids = $setting ? json_decode($setting->value ?? '', true) : null;
+
+        if (! is_array($ids)) {
+            return [];
+        }
+
+        $ids = collect($ids)->map(fn (mixed $id): int => (int) $id)
+            ->filter(fn (int $id): bool => $id > 0)->unique()->all();
+        $published = Post::where('status', 'published')->whereIn('id', $ids)->get()->keyBy('id');
+
+        return collect($ids)->filter(fn (int $id): bool => $published->has($id))->values()->all();
     }
 
     private static function normalizeSlug(mixed $state): mixed

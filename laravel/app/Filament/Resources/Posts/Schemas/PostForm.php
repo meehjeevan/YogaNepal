@@ -6,6 +6,7 @@ use App\Filament\Resources\Fields\ContentFields;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class PostForm
@@ -21,7 +22,13 @@ class PostForm
                     ->columnSpanFull(),
                 Textarea::make('body')->label('Body (HTML)')->rows(8)
                     ->columnSpanFull(),
-                ContentFields::image(),
+                Section::make('Image')
+                    ->description('Upload a new image, or choose an existing file from the Media Library.')
+                    ->schema([
+                        ContentFields::mediaPicker('image'),
+                        ContentFields::image(),
+                    ])
+                    ->columnSpanFull(),
                 DateTimePicker::make('published_at'),
                 ContentFields::status(),
                 TextInput::make('image_alt')->maxLength(255),
