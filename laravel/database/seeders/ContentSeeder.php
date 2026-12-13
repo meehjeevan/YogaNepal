@@ -142,7 +142,7 @@ class ContentSeeder extends Seeder
         foreach ($items as $item) {
             $parent = $this->menu($item, 'header', $anchors[$item['slug']]);
             foreach ($item['children'] ?? [] as $child) {
-                $this->menu($child, 'header', $anchors[$item['slug']], $parent->getKey());
+                $this->menu($child, 'header', parent: $parent->getKey());
             }
         }
 
@@ -174,8 +174,10 @@ class ContentSeeder extends Seeder
 
     private function menu(array $item, string $location, ?string $homeTarget = null, ?int $parent = null, ?string $group = null): Model
     {
+        $identity = ['slug' => $item['slug'], 'location' => $location];
+
         return $this->import(NavigationItem::class, $item['id'], [
-            'slug' => $item['slug'], 'location' => $location, 'parent_id' => $parent,
+            ...$identity, 'parent_id' => $parent,
         ], [
             'title' => $item['title'],
             'target_type' => str_starts_with($item['slug'], '#') ? 'anchor' : 'page',
@@ -185,7 +187,7 @@ class ContentSeeder extends Seeder
             'display_order' => $item['displayOrder'],
             'status' => $item['status'] ?? 'published',
             'visible' => true,
-        ]);
+        ], fallback: $location === 'header' ? $identity + ['title' => $item['title']] : []);
     }
 
     private function slug(array $record): string

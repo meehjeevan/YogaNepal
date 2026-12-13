@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Resources\GalleryItems\Pages\EditGalleryItem;
+use App\Filament\Resources\NavigationItems\Pages\CreateNavigationItem;
 use App\Filament\Resources\NavigationItems\Pages\EditNavigationItem;
+use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
 use App\Models\NavigationItem;
@@ -16,6 +18,8 @@ use App\Models\Setting;
 use App\Models\TrainingProgram;
 use App\Models\User;
 use Database\Seeders\ContentSeeder;
+use Dom\Element;
+use Dom\HTMLDocument;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -82,6 +86,33 @@ class CmsMigrationTest extends TestCase
         $this->get('/blog/the-art-of-daily-practice.html')->assertSee('five minutes of conscious breathing');
     }
 
+    public function test_page_form_accepts_a_standalone_url_and_explains_program_urls(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $form = Livewire::actingAs($admin)->test(CreatePage::class)
+            ->fillForm(['title' => 'Yoga & Wellness', 'slug' => 'programs/yoga-classes.html', 'status' => 'published'])
+            ->call('create')
+            ->assertHasFormErrors(['slug' => 'regex'])
+            ->assertSee('URLs under /programs/ are managed in Programs.');
+
+        $form->fillForm(['slug' => 'programs.html'])->call('create')
+            ->assertHasFormErrors(['slug' => 'not_in']);
+
+        $form->fillForm(['slug' => '/about.html'])->call('create')
+            ->assertHasFormErrors(['slug' => 'unique']);
+
+        $form->fillForm(['slug' => '/yoga-wellness.html'])->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('pages', ['slug' => 'yoga-wellness', 'title' => 'Yoga & Wellness']);
+        $this->get('/yoga-wellness.html')->assertOk()->assertSee('Yoga & Wellness');
+        $this->get('/')->assertSee('yoga-wellness.html">Yoga &amp; Wellness', false);
+        $this->get('/programs/yoga-classes.html')->assertOk()->assertSee('Yoga Classes');
+    }
+
     public function test_menu_edits_in_filament_reach_public_pages(): void
     {
         $admin = User::factory()->create();
@@ -98,6 +129,44 @@ class CmsMigrationTest extends TestCase
         $this->get('/contact.html')->assertSee('/about.html">Meet Nepal Yoga', false);
         $item->refresh()->update(['visible' => false]);
         $this->get('/')->assertDontSee('Meet Nepal Yoga');
+    }
+
+    public function test_published_dropdown_links_validate_and_follow_cms_changes(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $parent = NavigationItem::where('import_key', 'nav-programs')->firstOrFail();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        $form = Livewire::actingAs($admin)->test(CreateNavigationItem::class)->fillForm([
+            'title' => 'Sound Healing Sessions',
+            'parent_id' => $parent->id,
+            'target_type' => 'page',
+            'target_url' => 'programs/soundbath.html',
+            'home_target' => '#soundhealing',
+            'status' => 'published',
+        ]);
+        $form->call('create')->assertHasFormErrors(['target_url', 'home_target'])
+            ->assertSee('This page is missing or unpublished.');
+
+        $parent->update(['visible' => false]);
+        $form->fillForm(['target_url' => '/programs/sound-healing.html', 'home_target' => null])
+            ->call('create')->assertHasFormErrors(['parent_id']);
+
+        $parent->update(['visible' => true]);
+        $form->call('create')->assertHasNoFormErrors();
+
+        $link = $parent->children()->where('title', 'Sound Healing Sessions')->firstOrFail();
+        $link->update(['home_target' => '#soundhealing']);
+        $homepage = $this->get('/')->assertOk();
+        $document = HTMLDocument::createFromString($homepage->getContent(), LIBXML_NOERROR);
+        $dropdownLinks = $document->querySelectorAll('#menu-'.$parent->id.' a[href$="/programs/sound-healing.html"]');
+        $this->assertContains('Sound Healing Sessions', array_map(fn (Element $link): string => $link->textContent, iterator_to_array($dropdownLinks)));
+        $this->get('/contact.html')->assertSee('programs/sound-healing.html">Sound Healing Sessions</a>', false);
+
+        Livewire::actingAs($admin)->test(EditNavigationItem::class, ['record' => $link->getRouteKey()])
+            ->fillForm(['visible' => false])->call('save')->assertHasNoFormErrors();
+        $this->get('/')->assertDontSee('Sound Healing Sessions');
     }
 
     public function test_unpublished_content_is_absent_from_routes_menus_and_enquiries(): void
@@ -161,6 +230,21 @@ class CmsMigrationTest extends TestCase
         $this->assertSame('Existing editor copy', $course->description);
         $this->assertNotEmpty($course->curriculum);
         $this->get('/training/100-hour-yoga-training.html')->assertOk()->assertSee('Existing editor copy');
+    }
+
+    public function test_import_preserves_a_legacy_menu_moved_to_another_parent(): void
+    {
+        $programs = NavigationItem::where('import_key', 'nav-programs')->firstOrFail();
+        $retreats = NavigationItem::where('import_key', 'nav-retreats')->firstOrFail();
+        $programs->forceFill(['import_key' => null, 'parent_id' => $retreats->id])->save();
+
+        $this->seed(ContentSeeder::class);
+        $this->seed(ContentSeeder::class);
+
+        $this->assertSame($retreats->id, $programs->refresh()->parent_id);
+        $this->assertSame('nav-programs', $programs->import_key);
+        $this->assertSame(1, NavigationItem::where('location', 'header')->where('target_url', 'programs.html')->count());
+        $this->get('/')->assertSee('programs/sound-healing.html">Sound Healing</a>', false);
     }
 
     public function test_admin_login_is_branded_and_requires_panel_access(): void

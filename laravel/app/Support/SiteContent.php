@@ -8,9 +8,11 @@ use App\Models\Post;
 use App\Models\Program;
 use App\Models\Retreat;
 use App\Models\Setting;
+use App\Models\Testimonial;
 use App\Models\TrainingProgram;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -92,11 +94,7 @@ class SiteContent
         $settings = Setting::pluck('value', 'key');
         $publishedPages = Page::where('status', 'published')->pluck('slug');
         $targets = $this->publishedTargets($publishedPages);
-        $disabledAnchors = array_diff(
-            ['home', 'about', 'services', 'retreats', 'training', 'gallery', 'journal', 'faq', 'contact'],
-            $publishedPages->filter(fn (string $slug) => $slug === 'home' || str_starts_with($slug, 'home-'))
-                ->map(fn (string $slug) => str_replace('home-', '', $slug))->all(),
-        );
+        $anchors = $this->homepageAnchors();
         $menus = NavigationItem::where('visible', true)->where('status', 'published')
             ->orderBy('display_order')->orderBy('id')->get()->groupBy('location');
 
@@ -106,13 +104,53 @@ class SiteContent
             ->flatMap(fn (string $model) => $model::where('status', 'published')->orderBy('display_order')->pluck('title'))
             ->unique()->values();
 
+        $linkedMenuTargets = NavigationItem::query()->get(['slug', 'target_url'])
+            ->flatMap(fn (NavigationItem $item): array => [$item->slug, $item->target_url])
+            ->map(function (?string $target): string {
+                if (! $target) {
+                    return '';
+                }
+
+                $path = parse_url($target, PHP_URL_PATH);
+
+                return ltrim(is_string($path) ? $path : $target, '/');
+            })
+            ->filter()->unique()->values();
+
+        $automaticPages = Page::where('status', 'published')
+            ->orderBy('created_at')->orderBy('id')
+            ->get(['id', 'title', 'slug'])
+            ->filter(fn (Page $page): bool => $page->slug !== 'home'
+                && ! str_starts_with($page->slug, 'home-')
+                && ! str_starts_with($page->slug, 'listing-')
+                && ! in_array($page->slug, self::LISTINGS, true)
+                && ! $linkedMenuTargets->contains($page->slug.'.html'))
+            ->map(function (Page $page): NavigationItem {
+                $item = new NavigationItem([
+                    'title' => $page->title,
+                    'slug' => $page->slug.'.html',
+                    'target_type' => 'page',
+                    'target_url' => $page->slug.'.html',
+                    'location' => 'header',
+                    'visible' => true,
+                    'status' => 'published',
+                ]);
+                $item->href = url('/'.$page->slug.'.html');
+                $item->visibleChildren = collect();
+
+                return $item;
+            });
+
+        $headerMenu = $this->menuTree($header, $targets, $anchors, $home)
+            ->concat($automaticPages);
+
         return [
             'siteSettings' => $settings,
             'siteSocial' => collect(json_decode($settings['social'] ?? '{}', true))->only(['instagram', 'facebook', 'youtube'])
                 ->map(fn ($url) => is_string($url) && preg_match('~^https?://~i', $url) ? self::link($url) : null)->filter(),
-            'headerMenu' => $this->menuTree($header, $targets, $disabledAnchors, $home),
-            'footerMenu' => $footer->map(fn (Collection $items) => $items->map(function (NavigationItem $item) use ($targets, $disabledAnchors, $home) {
-                $item->href = $this->menuLink($item, $targets, $disabledAnchors, $home);
+            'headerMenu' => $headerMenu,
+            'footerMenu' => $footer->map(fn (Collection $items) => $items->map(function (NavigationItem $item) use ($targets, $anchors, $home) {
+                $item->href = $this->menuLink($item, $targets, $anchors, $home);
 
                 return $item;
             })->filter(fn (NavigationItem $item) => $item->href)),
@@ -121,8 +159,15 @@ class SiteContent
         ];
     }
 
-    private function publishedTargets(Collection $pages): array
+    public static function pagePath(string $target): string
     {
+        return ltrim(Str::before(trim($target), '#'), '/') ?: 'index.html';
+    }
+
+    public function publishedTargets(?Collection $pages = null): array
+    {
+        $pages ??= Page::where('status', 'published')->pluck('slug');
+
         $targets = $pages->reject(fn (string $slug) => str_starts_with($slug, 'home-') || str_starts_with($slug, 'listing-'))
             ->map(fn (string $slug) => $slug === 'home' ? 'index.html' : $slug.'.html');
 
@@ -139,33 +184,62 @@ class SiteContent
         return array_fill_keys($targets->all(), true);
     }
 
-    private function menuTree(Collection $items, array $targets, array $disabledAnchors, bool $home, ?int $parent = null): Collection
+    public function homepageAnchors(): array
     {
-        return $items->get($parent ?? '', collect())->map(function (NavigationItem $item) use ($items, $targets, $disabledAnchors, $home) {
-            $item->href = $this->menuLink($item, $targets, $disabledAnchors, $home);
-            $item->visibleChildren = $this->menuTree($items, $targets, $disabledAnchors, $home, $item->id);
+        $sections = ['services', 'retreats', 'training', 'explore', 'teachers', 'testimonials', 'gallery', 'journal', 'faq'];
+        $copy = Page::where('status', 'published')
+            ->whereIn('slug', ['home', ...array_map(fn (string $section) => 'home-'.$section, [...$sections, 'about', 'immersive', 'why', 'contact'])])
+            ->pluck('body', 'slug');
+
+        if (! $copy->has('home')) {
+            return [];
+        }
+
+        if ($copy->has('home-testimonials') && ! Testimonial::where('status', 'published')->exists()) {
+            $copy->forget('home-testimonials');
+        }
+
+        $anchors = ['#home'];
+        foreach ($copy->except('home') as $slug => $body) {
+            $section = Str::after($slug, 'home-');
+            if (in_array($section, $sections, true)) {
+                $anchors[] = '#'.$section;
+            }
+
+            preg_match_all('~\sid="([a-z0-9_-]+)"~i', self::html($body), $matches);
+            foreach ($matches[1] as $id) {
+                $anchors[] = '#'.$id;
+            }
+        }
+
+        return array_fill_keys($anchors, true);
+    }
+
+    private function menuTree(Collection $items, array $targets, array $anchors, bool $home, ?int $parent = null): Collection
+    {
+        return $items->get($parent ?? '', collect())->map(function (NavigationItem $item) use ($items, $targets, $anchors, $home) {
+            $item->href = $this->menuLink($item, $targets, $anchors, $home);
+            $item->visibleChildren = $this->menuTree($items, $targets, $anchors, $home, $item->id);
 
             return $item;
         })->filter(fn (NavigationItem $item) => $item->href || $item->visibleChildren->isNotEmpty());
     }
 
-    private function menuLink(NavigationItem $item, array $targets, array $disabledAnchors, bool $home): ?string
+    private function menuLink(NavigationItem $item, array $targets, array $anchors, bool $home): ?string
     {
         if ($item->target_type === 'group') {
             return null;
         }
 
         $target = trim($item->target_url ?? '');
-        if ($item->target_type === 'page' && ! isset($targets[ltrim(strtok($target, '#') ?: '/', '/') ?: 'index.html'])) {
+        if ($item->target_type === 'page' && ! isset($targets[self::pagePath($target)])) {
             return null;
         }
 
-        $homeTarget = $home ? self::link($item->home_target) : null;
-        $link = $homeTarget && ! in_array(ltrim($homeTarget, '#'), $disabledAnchors, true)
-            ? $homeTarget
-            : self::link($target);
+        $homeTarget = trim($item->home_target ?? '');
+        $link = $home && isset($anchors[$homeTarget]) ? $homeTarget : self::link($target);
 
-        if ($link && str_starts_with($link, '#') && (! isset($targets['index.html']) || in_array(substr($link, 1), $disabledAnchors, true))) {
+        if ($link && str_starts_with($link, '#') && ! isset($anchors[$link])) {
             return null;
         }
 
