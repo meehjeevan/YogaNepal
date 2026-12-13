@@ -359,6 +359,8 @@ class CmsMigrationTest extends TestCase
         $publicUrl = '/storage/'.$media->path;
         Storage::disk('public')->assertExists($media->path);
         Livewire::test(ListMedia::class)->assertTableColumnFormattedStateSet('path', $publicUrl, $media);
+        Livewire::test(ListMedia::class)->assertSeeHtml('src="'.$publicUrl.'"');
+        Livewire::test(ListMedia::class)->assertSeeHtml('max-width: 250px');
 
         $editor = Livewire::test(EditMedia::class, ['record' => $media->getRouteKey()]);
         $upload = $editor->instance()->getSchema('form')->getComponent('path');
