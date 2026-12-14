@@ -7,9 +7,6 @@ pipeline {
 
     stages {
         stage('Deploy') {
-            when {
-                branch 'main'
-            }
             steps {
                 sh '''
                     rsync -av --delete \
