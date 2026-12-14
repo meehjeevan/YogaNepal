@@ -11,10 +11,21 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::permanentRedirect('/index.html', '/');
 Route::permanentRedirect('/admin-login.html', '/admin/login');
 Route::get('/404.html', fn () => abort(404));
+
+if (config('filesystems.disks.public.driver') === 'supabase') {
+    Route::get('/storage/{path}', function (string $path) {
+        $disk = Storage::disk('public');
+        abort_unless($disk->fileExists($path), 404);
+
+        return redirect()->away($disk->temporaryUrl($path, now()->addMinutes(15)))
+            ->header('Cache-Control', 'public, max-age=300, s-maxage=300');
+    })->where('path', 'media/[a-zA-Z0-9/_-]+\.(?i:jpe?g|png|webp|gif|avif)')->withoutMiddleware('web');
+}
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 

@@ -39,12 +39,15 @@ return [
         ],
 
         'public' => [
-            'driver' => 'local',
+            'driver' => env('SUPABASE_STORAGE_BUCKET') ? 'supabase' : 'local',
             'root' => storage_path('app/public'),
             'url' => '/storage',
             'visibility' => 'public',
-            'throw' => false,
+            'throw' => (bool) env('SUPABASE_STORAGE_BUCKET'),
             'report' => false,
+            'endpoint' => env('SUPABASE_URL'),
+            'key' => env('SUPABASE_SECRET_KEY', env('SUPABASE_SERVICE_ROLE_KEY')),
+            'bucket' => env('SUPABASE_STORAGE_BUCKET'),
         ],
 
         's3' => [

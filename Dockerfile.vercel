@@ -1,7 +1,8 @@
 FROM dunglas/frankenphp:1-php8.4-bookworm AS php
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions intl pdo_mysql pdo_pgsql zip
+    && install-php-extensions intl pdo_mysql pdo_pgsql zip \
+    && printf 'upload_max_filesize=4M\npost_max_size=5M\n' > "$PHP_INI_DIR/conf.d/cms-upload.ini"
 
 WORKDIR /app
 
