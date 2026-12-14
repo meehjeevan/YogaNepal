@@ -1,0 +1,20 @@
+{
+  "siteName": "Nepal Yoga",
+  "tagline": "Find Your Balance in the Himalayas",
+  "location": "Samakhushi, Kathmandu, Nepal",
+  "email": null,
+  "phone": null,
+  "whatsapp": null,
+  "social": {
+    "instagram": null,
+    "facebook": null,
+    "youtube": null
+  },
+  "currency": "NPR",
+  "pricePlaceholder": "Enquire for Price",
+  "defaultImage": null,
+  "seoTitle": null,
+  "seoDescription": null,
+  "status": "published",
+  "displayOrder": 1
+}

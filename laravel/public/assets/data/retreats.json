@@ -1,0 +1,62 @@
+[
+  {
+    "id": "r1",
+    "title": "Himalayan Yoga Escape",
+    "category": "yoga",
+    "duration": "3 Days / 2 Nights",
+    "location": "Nagarkot",
+    "level": "Beginner Friendly",
+    "price": "Enquire for Price",
+    "image": "assets/images/other/illustration-25.svg"
+  },
+  {
+    "id": "r2",
+    "title": "Yoga & Mindfulness Retreat",
+    "category": "yoga",
+    "duration": "7 Days / 6 Nights",
+    "location": "Pokhara",
+    "level": "All Levels",
+    "price": "Enquire for Price",
+    "image": "assets/images/other/illustration-26.svg"
+  },
+  {
+    "id": "r3",
+    "title": "Himalayan Wellness Retreat",
+    "category": "wellness",
+    "duration": "5 Days / 4 Nights",
+    "location": "Kathmandu Valley",
+    "level": "All Levels",
+    "price": "Enquire for Price",
+    "image": "assets/images/other/illustration-27.svg"
+  },
+  {
+    "id": "r4",
+    "title": "Silent Meditation Retreat",
+    "category": "meditation",
+    "duration": "7 Days / 6 Nights",
+    "location": "Pharping",
+    "level": "Level to be confirmed",
+    "price": "Enquire for Price",
+    "image": "assets/images/other/illustration-28.svg"
+  },
+  {
+    "id": "r5",
+    "title": "Himalayan Yoga Trek",
+    "category": "trekking",
+    "duration": "10 Days / 9 Nights",
+    "location": "Annapurna Region",
+    "level": "Level to be confirmed",
+    "price": "Enquire for Price",
+    "image": "assets/images/other/illustration-29.svg"
+  },
+  {
+    "id": "r6",
+    "title": "Spiritual Journey of Nepal",
+    "category": "wellness",
+    "duration": "12 Days / 11 Nights",
+    "location": "Multiple Destinations",
+    "level": "Level to be confirmed",
+    "price": "Enquire for Price",
+    "image": "assets/images/other/illustration-30.svg"
+  }
+]

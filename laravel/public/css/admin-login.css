@@ -1,0 +1,98 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;700&display=swap");
+
+body:has(.ny-admin-login) {
+    background: #f8f5ed;
+    color: #29332e;
+    font: 400 1rem/1.6 "DM Sans", system-ui, sans-serif;
+}
+
+body:has(.ny-admin-login) .fi-simple-main {
+    width: min(100%, 420px);
+    max-width: 420px;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.ny-admin-login {
+    width: 100%;
+    padding: 48px 40px;
+    border-radius: 6px;
+    border-top: 3px solid #d5a45d;
+    background: #fff;
+    box-shadow: 0 2px 24px rgb(32 61 49 / 8%);
+    text-align: left;
+    color: #29332e;
+}
+
+.ny-admin-logo {
+    display: block;
+    width: auto;
+    height: 46px;
+    margin: 0 auto 32px;
+}
+
+.ny-admin-login h1 {
+    margin: 0 0 8px;
+    color: #203d31;
+    font: 500 2.2rem/1.1 "Cormorant Garamond", Georgia, serif;
+    text-align: center;
+}
+
+.ny-admin-subtitle {
+    margin: 0 0 32px;
+    color: #94543e;
+    font-size: .95rem;
+    text-align: center;
+}
+
+.ny-admin-login .fi-fo-field-label {
+    color: #203d31;
+    font-size: .85rem;
+    letter-spacing: .04em;
+}
+
+.ny-admin-login .fi-input-wrp {
+    border-radius: 4px;
+    background: #f8f5ed;
+    box-shadow: 0 0 0 1px #c9d2c9;
+}
+
+.ny-admin-login .fi-input {
+    padding: 12px 14px;
+    color: #29332e;
+    font: inherit;
+}
+
+.ny-admin-login .fi-btn[type="submit"] {
+    min-height: 42px;
+    margin-top: 8px;
+    border-radius: 0;
+    background: #d5a45d;
+    color: #203d31;
+    font-size: .76rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.ny-admin-login .fi-btn[type="submit"]:hover { background: #e3b672; }
+.ny-admin-login :focus-visible { outline: 3px solid #a66d28; outline-offset: 3px; }
+
+.ny-admin-footer {
+    margin: 24px 0 0;
+    color: #586d61;
+    font-size: .8rem;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .ny-admin-login { padding: 40px 24px; }
+    .ny-admin-login h1 { font-size: 1.9rem; }
+}
+
+@media (max-width: 480px) {
+    body:has(.ny-admin-login) .fi-simple-main { width: min(calc(100% - 48px), 420px); }
+}

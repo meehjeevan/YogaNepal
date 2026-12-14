@@ -1,269 +1,69 @@
-# Nepal Yoga — Deployment Guide
+# Nepal Yoga Laravel deployment
 
-This document describes how to deploy the Nepal Yoga website to production.
+The application is in `laravel/` and uses Laravel 13, Filament 5 with Livewire 4, and MySQL. The older static files at the repository root are the visual and migration baseline. Build the release from the Laravel directory, including its private seed data in `database/seeders/content/`.
 
-## 1. Local Development Instructions
+## Local setup
 
-### Prerequisites
+Prerequisites are PHP 8.3 or later supported by the locked packages, Composer, and a reachable MySQL server. Enable PDO MySQL and use `composer check-platform-reqs` to list the remaining PHP requirements. Provision a development database named `nepal_yoga` and a separate empty `nepal_yoga_test` database, or use names from your local configuration.
 
-- Python 3.x (for local development server only — the site itself is static HTML/CSS/JS with no build step)
-- No Node.js, npm, or build tools required
-
-### Running Locally
-
-```bash
-cd /Users/jeevan/Documents/AI_website_new
-python3 -m http.server 8080
+```sh
+cd laravel
+composer install
+test -f .env || cp .env.example .env
 ```
 
-Then open `http://localhost:8080` in your browser.
+Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in the private `.env`. The development and test database users need permissions to create tables in their respective databases. Run key generation for a new environment and keep its key for future releases.
 
-The site is fully static — all pages, assets, and data files are served directly. No server-side processing is required.
-
-## 2. Production File Structure
-
-```
-/nepalyoga/
-├── index.html                    # Homepage
-├── about.html                    # About Us
-├── contact.html                  # Contact
-├── programs.html                 # Yoga & Wellness Programs
-├── retreats.html                 # All Retreats
-├── teacher-training.html         # Teacher Training
-├── teachers.html                 # Meet Your Guides
-├── destinations.html             # Explore Nepal
-├── gallery.html                  # Gallery
-├── blog.html                     # Yoga Journal
-├── privacy-policy.html           # Privacy Policy
-├── terms.html                    # Terms & Conditions
-├── 404.html                      # Page Not Found
-├── sitemap.xml                   # XML sitemap
-├── robots.txt                    # Robots exclusion
-├── programs/                     # Program detail pages
-│   ├── yoga-classes.html
-│   ├── meditation-mindfulness.html
-│   ├── sound-healing.html
-│   ├── yoga-retreats.html
-│   ├── yoga-teacher-training.html
-│   └── yoga-trekking-spiritual-tours.html
-├── retreats/                     # Retreat detail pages
-│   ├── himalayan-yoga-escape.html
-│   ├── yoga-mindfulness-retreat.html
-│   ├── himalayan-wellness-retreat.html
-│   ├── silent-meditation-retreat.html
-│   ├── himalayan-yoga-trek.html
-│   └── spiritual-journey-nepal.html
-├── training/                     # Training detail pages
-│   ├── 100-hour-yoga-training.html
-│   ├── 200-hour-yoga-training.html
-│   └── 300-hour-yoga-training.html
-├── blog/                         # Blog article pages
-│   ├── the-art-of-daily-practice.html
-│   ├── meditation-for-beginners.html
-│   └── yoga-trekking-nepal.html
-├── css/                          # Stylesheets
-│   ├── base.css
-│   ├── components.css
-│   └── sections.css
-├── js/                           # JavaScript modules
-│   ├── config.js
-│   ├── data.js
-│   ├── api.js
-│   ├── nav.js
-│   ├── slider.js
-│   ├── booking.js
-│   ├── retreats.js
-│   ├── gallery.js
-│   ├── animations.js
-│   └── main.js
-├── data/                         # JSON content files
-│   ├── settings.json
-│   ├── navigation.json
-│   ├── homepage.json
-│   ├── services.json
-│   ├── retreats.json
-│   ├── training.json
-│   ├── teachers.json
-│   ├── destinations.json
-│   ├── testimonials.json
-│   ├── gallery.json
-│   ├── blog.json
-│   └── faqs.json
-├── assets/                       # Static assets
-│   ├── images/
-│   │   ├── hero/
-│   │   │   ├── hero-slide-01.jpg
-│   │   │   ├── hero-slide-01.webp
-│   │   │   ├── hero-slide-02.jpg
-│   │   │   ├── hero-slide-02.webp
-│   │   │   ├── hero-slide-03.jpg
-│   │   │   └── hero-slide-03.webp
-│   │   ├── about/
-│   │   ├── blog/
-│   │   ├── destinations/
-│   │   ├── gallery/
-│   │   ├── other/
-│   │   ├── retreats/
-│   │   ├── services/
-│   │   └── teachers/
-│   ├── icons/
-│   └── logo/
-└── DEPLOYMENT.md                 # This file
+```sh
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan make:filament-user
+php artisan site:grant-admin YOUR_ADMIN_EMAIL
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-**Do NOT deploy the following:**
-- `reference/` — Reference homepage preview (internal only)
-- `README.md`, `PROJECT_PLAN.md`, `DESIGN_SYSTEM.md`, `DEVELOPMENT_STATUS.md`, `TEST_REPORT.md`, `API_SPECIFICATION.md`, `LAUNCH_CHECKLIST.md` — Internal documentation
-- `assets/data/asset-extraction.json` — Internal asset tracking
-- `/tmp/` scripts — Temporary build scripts
+Open `http://127.0.0.1:8000/` and `http://127.0.0.1:8000/admin/login`. Set `APP_URL=http://127.0.0.1:8000` if using that address. For an existing environment, keep its current key and skip key generation. Run `php artisan test` with the separate MySQL test database configured in `phpunit.xml` or in an untracked `.env.testing`. The CMS suite refreshes its schema and accepts only a MySQL database whose name ends in `_test`. Verify the connection points to the disposable database before running the suite.
 
-## 3. Static Hosting Instructions
+### Reset an existing admin password
 
-The site is 100% static HTML/CSS/JavaScript. It can be hosted on any static web hosting service:
+From `laravel/`, run `php artisan site:reset-admin-password YOUR_ADMIN_EMAIL`. The command asks for the new password twice using hidden terminal input and keeps the account's current access level. If the account still needs panel access, run `php artisan site:grant-admin YOUR_ADMIN_EMAIL` after resetting its password.
 
-### Options
+## Shared-hosting preflight
 
-- **GitHub Pages**: Push to a repository, enable Pages in settings
-- **Netlify**: Drag and drop the folder, or connect via Git
-- **Vercel**: Connect via Git or use CLI
-- **AWS S3 + CloudFront**: Upload files to S3 bucket, enable static website hosting
-- **Apache/Nginx**: Upload files to document root
-- **cPanel**: Use File Manager or FTP to upload to `public_html`
+The provider, plan, and server configuration have yet to be confirmed. Local verification uses PHP 8.3 with MySQL and a PHP development server. Production acceptance requires a smoke test on the actual hosting layout.
 
-### No Build Step Required
+| Check | What to confirm on the host |
+| --- | --- |
+| PHP | The web runtime and private command runner use a supported PHP version. Run `php -v`, `php -m`, and `composer check-platform-reqs --no-dev` with the host's PHP binary. Include PDO MySQL, DOM, Intl, Fileinfo, and Zip. |
+| MySQL | Confirm the server engine and version and provision a dedicated database and account. Run the migrations and initial content import on a staging database first. |
+| Web root and HTTPS | Prefer pointing the domain at the Laravel `public/` directory. Verify HTTPS and rewrites to the public entry point, including `.html` pages, Filament assets, and Livewire requests. |
+| Fixed public_html | Ask whether the host supports keeping the Laravel application in a private sibling directory. Only the contents of `public/` belong in `public_html`. If the host requires an adapted public entry point, use the provider-approved mapping for Composer, the application bootstrap, and Laravel's public path. Verify uploads and Artisan asset publishing resolve to that same mapped directory. |
+| Dependencies | With shell access, install production dependencies on the host. If Composer is unavailable, prepare the vendor directory and published Filament assets on a matching PHP environment and upload them with the release. |
+| Artisan | Verify SSH, a control-panel terminal, or a private provider-supported command runner for migrations, cache management, and admin provisioning. |
+| Storage | PHP needs write access to `storage/` and `bootstrap/cache/`. Preserve `storage/app/public/media` across releases and verify that the `public/storage` mapping serves uploaded images. |
 
-Simply upload all files (except those listed under "Do NOT deploy") to the web server's document root. The site will work immediately.
+## First release and upgrades
 
-### MIME Types
+1. Back up the existing website, the MySQL database if present, and persistent uploads. Keep the previous release and its environment configuration available for rollback.
+2. Upload the Laravel application into its private release directory. Point the domain or staging subdomain at the public part of the release using the confirmed layout. Keep the repository root, `.env`, `vendor/`, and private seed files outside the web root.
+3. Set the private production environment with `APP_ENV=production`, `APP_DEBUG=false`, the live HTTPS `APP_URL`, production MySQL credentials, and `SESSION_SECURE_COOKIE=true`. Generate the application key only on first setup. Keep the existing key on upgrades.
+4. Run the release steps with the provider's supported PHP binary.
 
-Ensure your server serves the correct MIME types:
-- `.html` → `text/html`
-- `.css` → `text/css`
-- `.js` → `application/javascript`
-- `.json` → `application/json`
-- `.svg` → `image/svg+xml`
-- `.webp` → `image/webp`
-- `.jpg` → `image/jpeg`
+   ```sh
+   composer install --no-dev --prefer-dist --optimize-autoloader
+   composer check-platform-reqs --no-dev
+   php artisan optimize:clear
+   php artisan migrate --force
+   php artisan db:seed --class=ContentSeeder --force
+   php artisan storage:link
+   php artisan optimize
+   ```
 
-## 4. Apache/cPanel Deployment Instructions
+   Run Composer and its Filament asset-publishing step in the matching build environment if the host lacks Composer. Run the Artisan steps on the host with its private environment. Reuse an existing valid storage mapping on upgrades.
 
-### cPanel File Manager
+5. For first setup, run `php artisan make:filament-user` and then `php artisan site:grant-admin YOUR_ADMIN_EMAIL`. For a migration from the preliminary CMS, grant panel access only to confirmed accounts and set a new password for any account created using a temporary credential from the earlier handoff.
+6. Verify the homepage, a nested `.html` URL, a proper 404, sitemap, admin login and logout, a Filament edit and save, a gallery image upload, and a real public media URL. Verify the published WhatsApp number with the owner using a test enquiry. Review editorial placeholders using [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
+7. With approval, switch the domain after the staging checks pass. If the release fails, restore the prior files and document root. If the release wrote an incompatible database change, restore the matching database and media backups together to recover a consistent state.
 
-1. Log in to cPanel
-2. Open File Manager
-3. Navigate to `public_html`
-4. Upload all production files (use the file structure in Section 2)
-5. Ensure `.htaccess` supports HTML5 history if needed (not required for this static site)
-
-### Apache `.htaccess` (optional)
-
-Create an `.htaccess` file in the document root for better caching and compression:
-
-```apache
-# Enable compression
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml
-</IfModule>
-
-# Browser caching
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType text/css "access plus 1 month"
-  ExpiresByType application/javascript "access plus 1 month"
-  ExpiresByType image/svg+xml "access plus 1 month"
-  ExpiresByType image/webp "access plus 1 month"
-  ExpiresByType image/jpeg "access plus 1 month"
-</IfModule>
-
-# Serve WebP with fallback
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteCond %{HTTP_ACCEPT} image/webp
-  RewriteCond %{DOCUMENT_ROOT}/$1.webp -f
-  RewriteRule ^(.+)\.(jpe?g)$ $1.webp [T=image/webp,E=accept:1]
-</IfModule>
-```
-
-### 404 Page
-
-Ensure your server returns the custom `404.html` for missing pages:
-
-**Apache:**
-```apache
-ErrorDocument 404 /404.html
-```
-
-**cPanel:** Use the "Error Pages" tool in cPanel to set `404.html` as the 404 error document.
-
-**Netlify/Vercel:** Configure in `netlify.toml` or `vercel.json` respectively.
-
-## 5. Domain Configuration
-
-### Current Configuration
-
-The site uses a configurable domain placeholder in `js/config.js`:
-
-```javascript
-window.NY.CONFIG = {
-  ...
-  API_BASE: "data/",
-  ...
-};
-```
-
-Canonical URLs in HTML pages use `https://nepalyoga.example.com` as a placeholder.
-
-### Before Production Launch
-
-1. **Replace the domain placeholder**: Update `https://nepalyoga.example.com` to your actual production domain in:
-   - `sitemap.xml` — all `<loc>` URLs
-   - `robots.txt` — Sitemap URL
-   - All HTML pages — `<link rel="canonical">` and `og:url` values
-   - Schema.org JSON-LD — `url` and image URLs
-   - Open Graph — `og:url` and `og:image` values
-
-2. **Update WhatsApp number**: Verify `9779841380624` in `js/config.js` before commercial use.
-
-3. **Update contact information**: Verify email, phone, and address in `data/settings.json` and page content.
-
-4. **SSL/HTTPS**: Obtain an SSL certificate for your domain. Most hosting providers offer free SSL via Let's Encrypt.
-
-## 6. HTTPS Requirements
-
-- All pages must be served over HTTPS in production
-- Update all canonical URLs to use `https://`
-- Update all `og:url` and `og:image` URLs to use `https://`
-- Ensure mixed content warnings are resolved (no HTTP resources on HTTPS pages)
-- Set up HSTS header if supported by your hosting provider
-
-## 7. Future Backend Integration
-
-The frontend is backend-agnostic. To connect a PHP, Node.js, or other backend:
-
-1. Set `API_MODE: "remote"` in `js/config.js`
-2. Implement the REST API endpoints documented in `API_SPECIFICATION.md`
-3. The `NY.api` data service will automatically call remote endpoints instead of local JSON files
-4. No changes to HTML, CSS, or UI JavaScript are required
-
-### Endpoint Mapping
-
-| Frontend Function | Remote Endpoint |
-|---|---|
-| `getSettings()` | `GET /api/settings` |
-| `getServices()` | `GET /api/services` |
-| `getRetreats()` | `GET /api/retreats` |
-| `getTrainingPrograms()` | `GET /api/training` |
-| `getTeachers()` | `GET /api/teachers` |
-| `getBlogPosts()` | `GET /api/blog` |
-| `getGallery()` | `GET /api/gallery` |
-| `getFAQs()` | `GET /api/faqs` |
-| `getNavigation()` | `GET /api/navigation` |
-| `getHomepage()` | `GET /api/homepage` |
-
-## 8. Pre-Launch Checklist
-
-See `LAUNCH_CHECKLIST.md` for the complete list of items requiring business confirmation before public deployment.
-
-## 9. Authorization
-
-**Do not deploy publicly without explicit authorization from the site owner.**
+[Laravel deployment documentation](https://laravel.com/docs/13.x/deployment) · [Filament production deployment](https://filamentphp.com/docs/5.x/deployment)
