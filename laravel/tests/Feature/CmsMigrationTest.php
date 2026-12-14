@@ -59,7 +59,10 @@ class CmsMigrationTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('Find Your Balance')
             ->assertSee('assets/images/hero/hero-slide-01.webp')
-            ->assertSee('id="bform"', false);
+            ->assertSee('id="bform"', false)
+            ->assertSee('aria-label="Instagram"', false)
+            ->assertSee('aria-label="Facebook"', false)
+            ->assertSee('aria-label="YouTube"', false);
         $this->get('/index.html')->assertStatus(301)->assertRedirect('/');
         $this->get('/admin-login.html')->assertStatus(301)->assertRedirect('/admin/login');
         $this->get('/404.html')->assertNotFound();
@@ -573,11 +576,11 @@ class CmsMigrationTest extends TestCase
             $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
             $socials = $document->querySelector('.topbar .soc');
 
-            $this->assertSame(3, $socials->querySelectorAll('img')->length);
-            $this->assertNotNull($socials->querySelector('span img[alt="Instagram"]'));
-            $this->assertNotNull($socials->querySelector('span img[alt="YouTube"]'));
+            $this->assertSame(3, $socials->querySelectorAll('svg')->length);
+            $this->assertNotNull($socials->querySelector('span[aria-label="Instagram"] svg'));
+            $this->assertNotNull($socials->querySelector('span[aria-label="YouTube"] svg'));
             $this->assertSame(1, $socials->querySelectorAll('a')->length);
-            $this->assertSame('https://www.facebook.com/example', $socials->querySelector('a:has(img[alt="Facebook"])')?->getAttribute('href'));
+            $this->assertSame('https://www.facebook.com/example', $socials->querySelector('a[aria-label="Facebook"]')?->getAttribute('href'));
         }
     }
 

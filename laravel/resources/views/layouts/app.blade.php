@@ -31,13 +31,14 @@
     </div>
     <div class="soc">
       @foreach(['instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube'] as $platform => $label)
-        @if($link = $siteSocial->get($platform))
-          <a href="{{ $link }}">
-            <img src="{{ asset('assets/icons/'.$platform.'.svg') }}" class="i" alt="{{ $label }}">
+        @php($socialLink = $siteSocial->get($platform))
+        @if($socialLink)
+          <a href="{{ $socialLink }}" aria-label="{{ $label }}" target="_blank" rel="noopener">
+            @include('partials.social-icon', ['platform' => $platform])
           </a>
         @else
-          <span>
-            <img src="{{ asset('assets/icons/'.$platform.'.svg') }}" class="i" alt="{{ $label }}">
+          <span role="img" aria-label="{{ $label }}">
+            @include('partials.social-icon', ['platform' => $platform])
           </span>
         @endif
       @endforeach
