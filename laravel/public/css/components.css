@@ -299,30 +299,37 @@
   padding-top: 0;
   padding-bottom: 0;
 }
+.topbar-contact {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  min-width: 0;
+}
+.topbar-contact a { white-space: nowrap; }
 .topbar .soc {
   margin-left: auto;
   display: flex;
-  gap: 12px;
+  flex: none;
+  gap: 4px;
 }
 .topbar .soc .i { width: 16px; height: 16px; }
-.topbar .soc a {
-  display: flex;
-  color: #d9e3dc;
-  transition: color .3s;
+.topbar .soc > * {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
 }
-.topbar .soc a:hover { color: var(--gold); }
+.topbar .soc a:hover { background: rgba(255, 255, 255, .12); }
 
 @media (max-width: 640px) {
-  .home-page .topbar .container { gap: 12px; padding: 0 16px; font-size: .72rem; }
-  .home-page .topbar .container > span:first-child {
-    flex: 1;
+  .topbar .container { gap: 12px; padding: 0 16px; font-size: .72rem; }
+  .topbar-contact > span {
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .home-page .topbar a[href^="mailto:"] { display: none; }
-  .home-page .topbar .soc { gap: 10px; }
+  .topbar-contact a[href^="mailto:"] { display: none; }
 }
 
 .fgrid {
@@ -607,11 +614,6 @@
   .site-inner .hdr .container > .btn { margin: 0; padding-inline: 12px; }
   .site-inner .hdr .burger { margin: 0; }
   .site-inner .hdr nav { grid-column: 1 / -1; }
-}
-
-@media (max-width: 480px) {
-  .site-inner .topbar a[href^="mailto:"] { display: none; }
-  .site-inner .topbar a[href^="tel:"] { white-space: nowrap; }
 }
 
 @media (max-width: 768px) {

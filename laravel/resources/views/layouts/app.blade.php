@@ -26,14 +26,22 @@
 
 <div class="topbar">
   <div class="container">
-    @include('partials.contact-details')
-    <span class="soc">
-      @foreach($siteSocial as $platform => $link)
-        <a href="{{ $link }}" aria-label="{{ ucfirst($platform) }}">
-          <img src="{{ asset('assets/icons/'.$platform.'.svg') }}" class="i" alt="">
-        </a>
+    <div class="topbar-contact">
+      @include('partials.contact-details')
+    </div>
+    <div class="soc">
+      @foreach(['instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube'] as $platform => $label)
+        @if($link = $siteSocial->get($platform))
+          <a href="{{ $link }}">
+            <img src="{{ asset('assets/icons/'.$platform.'.svg') }}" class="i" alt="{{ $label }}">
+          </a>
+        @else
+          <span>
+            <img src="{{ asset('assets/icons/'.$platform.'.svg') }}" class="i" alt="{{ $label }}">
+          </span>
+        @endif
       @endforeach
-    </span>
+    </div>
   </div>
 </div>
 

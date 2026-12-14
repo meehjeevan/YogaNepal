@@ -489,6 +489,27 @@ class CmsMigrationTest extends TestCase
         $this->assertSame([$publicUrl], array_column($upload->getUploadedFiles(), 'url'));
     }
 
+    public function test_header_shows_social_icons_and_uses_only_configured_links(): void
+    {
+        Setting::where('key', 'social')->update(['value' => json_encode([
+            'instagram' => null,
+            'facebook' => 'https://www.facebook.com/example',
+            'youtube' => '#',
+        ])]);
+
+        foreach (['/', '/about.html'] as $path) {
+            $response = $this->get($path)->assertOk();
+            $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
+            $socials = $document->querySelector('.topbar .soc');
+
+            $this->assertSame(3, $socials->querySelectorAll('img')->length);
+            $this->assertNotNull($socials->querySelector('span img[alt="Instagram"]'));
+            $this->assertNotNull($socials->querySelector('span img[alt="YouTube"]'));
+            $this->assertSame(1, $socials->querySelectorAll('a')->length);
+            $this->assertSame('https://www.facebook.com/example', $socials->querySelector('a:has(img[alt="Facebook"])')?->getAttribute('href'));
+        }
+    }
+
     public function test_published_media_settings_and_safe_html_reach_public_site(): void
     {
         $image = GalleryItem::where('import_key', 'gal-1')->firstOrFail();
