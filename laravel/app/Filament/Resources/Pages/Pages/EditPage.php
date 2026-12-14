@@ -39,7 +39,16 @@ class EditPage extends EditRecord
             );
         }
 
-        unset($data['journal_posts']);
+        if (array_key_exists('immersive_background', $data) && $this->getRecord()->getAttribute('slug') === 'home-immersive' && is_string($data['immersive_background']) && $data['immersive_background'] !== '') {
+            $data['body'] = preg_replace(
+                '/(<img[^>]+src=")[^"]*(")/i',
+                '$1/storage/'.$data['immersive_background'].'$2',
+                is_string($data['body'] ?? null) ? $data['body'] : '',
+                1,
+            );
+        }
+
+        unset($data['journal_posts'], $data['immersive_background']);
 
         return $data;
     }

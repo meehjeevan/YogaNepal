@@ -15,7 +15,7 @@ class CreatePage extends CreateRecord
      */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        unset($data['journal_posts']);
+        unset($data['journal_posts'], $data['immersive_background']);
 
         return $data;
     }

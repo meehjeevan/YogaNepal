@@ -435,6 +435,32 @@ class CmsMigrationTest extends TestCase
         );
     }
 
+    public function test_homepage_immersive_background_can_be_chosen_from_the_media_library(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/immersive-photo.jpg', 'fake image');
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Media::create([
+            'filename' => 'immersive-photo.jpg',
+            'path' => 'media/immersive-photo.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 123,
+        ]);
+        $page = Page::where('slug', 'home-immersive')->firstOrFail();
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::actingAs($admin)->test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->fillForm(['immersive_background' => 'media/immersive-photo.jpg'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertStringContainsString('src="/storage/media/immersive-photo.jpg"', $page->refresh()->body);
+        $this->get('/')->assertSee('src="/storage/media/immersive-photo.jpg"', false);
+
+        Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->assertFormSet(['immersive_background' => 'media/immersive-photo.jpg']);
+    }
+
     public function test_retreat_gallery_images_can_be_chosen_from_the_media_library(): void
     {
         Storage::fake('public');

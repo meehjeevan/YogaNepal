@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages\Schemas;
 
 use App\Filament\Resources\Fields\ContentFields;
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Setting;
@@ -10,6 +11,7 @@ use App\Support\SiteContent;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -50,6 +52,21 @@ class PageForm
                     ->maxItems(3)
                     ->helperText('Choose up to 3 published articles to feature in the homepage Journal section, in the order shown. Leave empty to show the latest 3 published articles.')
                     ->columnSpanFull(),
+                Select::make('immersive_background')
+                    ->label('Background image from Media Library')
+                    ->options(fn (): array => Media::query()->orderBy('filename')->get()
+                        ->mapWithKeys(fn (Media $media): array => [
+                            $media->path => trim(($media->filename ?: $media->path).($media->collection ? ' — '.$media->collection : '')),
+                        ])->all())
+                    ->searchable()
+                    ->placeholder('Select a media file…')
+                    ->afterStateHydrated(function (Get $get, Set $set): void {
+                        $current = self::backgroundFromBody(is_string($get('body')) ? $get('body') : '');
+                        $set('immersive_background', $current && Media::where('path', $current)->exists() ? $current : null);
+                    })
+                    ->visible(fn (?Page $record): bool => $record?->slug === 'home-immersive')
+                    ->helperText('Choose a Media Library image to replace the background image of the “More Than Yoga. A Journey Within.” section. Leave empty to keep the current background, which you can also change in the Body (HTML) above.')
+                    ->columnSpanFull(),
                 TextInput::make('seo_title'),
                 Textarea::make('seo_description')
                     ->columnSpanFull(),
@@ -74,6 +91,21 @@ class PageForm
         $published = Post::where('status', 'published')->whereIn('id', $ids)->get()->keyBy('id');
 
         return collect($ids)->filter(fn (int $id): bool => $published->has($id))->values()->all();
+    }
+
+    private static function backgroundFromBody(string $body): ?string
+    {
+        if (! preg_match('/<img[^>]+src="([^"]+)"/i', $body, $matches)) {
+            return null;
+        }
+
+        $src = $matches[1];
+
+        if (str_starts_with($src, '/storage/')) {
+            return substr($src, strlen('/storage/')) ?: null;
+        }
+
+        return ltrim($src, '/') ?: null;
     }
 
     private static function normalizeSlug(mixed $state): mixed
