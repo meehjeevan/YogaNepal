@@ -55,16 +55,21 @@ class ContentFields
             });
     }
 
-    public static function mediaPicker(string $target = 'image'): Select
+    public static function mediaSelect(string $name, string $label): Select
     {
-        return Select::make('media_path')
-            ->label('Choose from Media Library')
+        return Select::make($name)
+            ->label($label)
             ->options(fn (): array => Media::query()->orderBy('filename')->get()
                 ->mapWithKeys(fn (Media $media): array => [
                     $media->path => trim(($media->filename ?: $media->path).($media->collection ? ' — '.$media->collection : '')),
                 ])->all())
             ->searchable()
-            ->placeholder('Select a media file…')
+            ->placeholder('Select a media file…');
+    }
+
+    public static function mediaPicker(string $target = 'image'): Select
+    {
+        return self::mediaSelect('media_path', 'Choose from Media Library')
             ->helperText('Selecting a media file fills the image below. You can also upload a new file instead.')
             ->default(function (mixed $record) use ($target): ?string {
                 $image = is_object($record) ? ($record->{$target} ?? null) : null;

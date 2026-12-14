@@ -12,6 +12,7 @@ use App\Filament\Resources\NavigationItems\Pages\EditNavigationItem;
 use App\Filament\Resources\Pages\Pages\CreatePage;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Posts\Pages\EditPost;
+use App\Filament\Resources\Retreats\Pages\EditRetreat;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
 use App\Models\Media;
@@ -432,6 +433,50 @@ class CmsMigrationTest extends TestCase
             json_encode([$featured->id, $first->id]),
             Setting::where('key', 'home_journal_post_ids')->value('value'),
         );
+    }
+
+    public function test_retreat_gallery_images_can_be_chosen_from_the_media_library(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('media/retreat-gallery-one.jpg', 'fake image');
+        Storage::disk('public')->put('media/retreat-gallery-two.jpg', 'fake image');
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        Media::create([
+            'filename' => 'retreat-gallery-one.jpg',
+            'path' => 'media/retreat-gallery-one.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 123,
+        ]);
+        Media::create([
+            'filename' => 'retreat-gallery-two.jpg',
+            'path' => 'media/retreat-gallery-two.jpg',
+            'mime_type' => 'image/jpeg',
+            'size' => 124,
+        ]);
+        $retreat = Retreat::where('slug', 'himalayan-yoga-escape')->firstOrFail();
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::actingAs($admin)->test(EditRetreat::class, ['record' => $retreat->getRouteKey()])
+            ->fillForm([
+                'gallery_image_1' => 'media/retreat-gallery-one.jpg',
+                'gallery_image_3' => 'media/retreat-gallery-two.jpg',
+            ])
+            ->call('save')->assertHasNoFormErrors();
+
+        $body = $retreat->refresh()->body;
+        $this->assertStringContainsString('src="/storage/media/retreat-gallery-one.jpg"', $body);
+        $this->assertStringContainsString('src="/storage/media/retreat-gallery-two.jpg"', $body);
+        $this->assertStringContainsString('src="/assets/images/other/illustration-17.svg"', $body);
+        $this->get('/retreats/himalayan-yoga-escape.html')
+            ->assertSee('src="/storage/media/retreat-gallery-one.jpg"', false)
+            ->assertSee('src="/storage/media/retreat-gallery-two.jpg"', false);
+
+        Livewire::test(EditRetreat::class, ['record' => $retreat->getRouteKey()])
+            ->assertFormSet([
+                'gallery_image_1' => 'media/retreat-gallery-one.jpg',
+                'gallery_image_3' => 'media/retreat-gallery-two.jpg',
+            ]);
     }
 
     public function test_blog_post_image_can_be_chosen_from_the_media_library(): void
