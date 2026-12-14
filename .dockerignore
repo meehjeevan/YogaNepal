@@ -1,0 +1,14 @@
+*
+!laravel/
+!laravel/**
+laravel/.env*
+laravel/.phpunit.result.cache
+laravel/bootstrap/cache/*.php
+laravel/database/*.sqlite*
+laravel/node_modules/
+laravel/public/build/
+laravel/public/hot
+laravel/public/storage
+laravel/storage/
+laravel/tests/
+laravel/vendor/

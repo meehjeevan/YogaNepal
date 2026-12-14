@@ -32,7 +32,7 @@ class ContentFields
         return FileUpload::make($name)
             ->disk('public')->directory('media')->visibility('public')
             ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'])
-            ->maxSize(5120)
+            ->maxSize(config('filesystems.disks.public.driver') === 'supabase' ? 4096 : 5120)
             ->fetchFileInformation(false)->preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => Media::where('path', $file)->exists())
             ->getUploadedFileUsing(function (string $file, string|array|null $storedFileNames): ?array {
                 $url = SiteContent::image($file);
