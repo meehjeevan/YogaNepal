@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CmsSnapshotMigrationController;
 use App\Http\Controllers\DestinationController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
@@ -12,6 +13,12 @@ use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+
+if (env('VERCEL_ENV') === 'preview' && env('YOGA_MIGRATION_TOKEN')) {
+    Route::post('/__deployment/cms/{action}', CmsSnapshotMigrationController::class)
+        ->whereIn('action', ['initialize', 'files', 'content'])
+        ->withoutMiddleware('web');
+}
 
 Route::permanentRedirect('/index.html', '/');
 Route::permanentRedirect('/admin-login.html', '/admin/login');
