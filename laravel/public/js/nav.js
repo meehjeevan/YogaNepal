@@ -88,11 +88,19 @@ NY.nav = function () {
 
   if (!isHome || !("IntersectionObserver" in window)) return;
   const links = new Map();
+  const sectionForHash = (hash) => {
+    if (!hash?.startsWith("#")) return null;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return null;
+    const sectionId = target.closest("section")?.id;
+    return (sectionId && document.getElementById(sectionId)) || target;
+  };
   nav.querySelectorAll(":scope > ul > li").forEach((item) => {
     const button = item.querySelector(":scope > .dd-btn, :scope > a");
-    const hash = item.dataset.section || button?.getAttribute("href");
-    if (!hash?.startsWith("#")) return;
-    const section = document.getElementById(hash.slice(1));
+    let section = sectionForHash(item.dataset.section || button?.getAttribute("href"));
+    if (!section && button?.classList.contains("dd-btn")) {
+      section = sectionForHash(item.querySelector('.dd a[href^="#"]')?.getAttribute("href"));
+    }
     if (section && button) links.set(section, button);
   });
   const observer = new IntersectionObserver((entries) => {
