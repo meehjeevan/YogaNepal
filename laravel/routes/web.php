@@ -18,13 +18,16 @@ Route::permanentRedirect('/admin-login.html', '/admin/login');
 Route::get('/404.html', fn () => abort(404));
 
 if (config('filesystems.disks.public.driver') === 'supabase') {
-    Route::get('/storage/{path}', function (string $path) {
+    Route::get('/storage/media/{file}', function (string $file) {
         $disk = Storage::disk('public');
+        $path = 'media/'.$file;
         abort_unless($disk->fileExists($path), 404);
 
         return redirect()->away($disk->temporaryUrl($path, now()->addMinutes(15)))
             ->header('Cache-Control', 'public, max-age=300, s-maxage=300');
-    })->where('path', 'media/[a-zA-Z0-9/_-]+\.(?i:jpe?g|png|webp|gif|avif)')->withoutMiddleware('web');
+    })->where('file', '[a-zA-Z0-9/_-]+\.(?i:jpe?g|png|webp|gif|avif)')
+        ->withoutMiddleware('web')
+        ->name('storage.media');
 }
 
 Route::get('/', [HomeController::class, 'index'])->name('home');

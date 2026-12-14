@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => ! env('SUPABASE_STORAGE_BUCKET'),
             'throw' => false,
             'report' => false,
         ],
